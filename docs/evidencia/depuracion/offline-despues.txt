@@ -1,0 +1,57 @@
+Running on Pixel_7
+ > Flow 04-offline-sincronizacion
+Launch app "com.eva1.todolist" with clear state... COMPLETED
+Run ${output.runId = Date.now()}... COMPLETED
+Run ${output.email = 'maestro-' + output.runId + '@example.invalid'}... COMPLETED
+Run ${output.password = 'Maestro-E2E-123'}... COMPLETED
+Run register-user.yaml...
+  Disable airplane mode... COMPLETED
+  Assert that "Iniciar sesi¾n" is visible... COMPLETED
+  Tap on "┐No tienes cuenta? RegÝstrate"... COMPLETED
+  Assert that "Crear cuenta" is visible... COMPLETED
+  Tap on "Correo electr¾nico"... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Tap on "Contrase±a"... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Hide Keyboard... COMPLETED
+  Tap on id: auth-submit-register... COMPLETED
+  Assert that "Tareas" is visible... COMPLETED
+Run register-user.yaml... COMPLETED
+Enable airplane mode... COMPLETED
+Tap on "Crear nueva tarea"... COMPLETED
+Tap on "TÝtulo"... COMPLETED
+Input text Offline editar ${output.runId}... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Guardar"... COMPLETED
+Assert that "Offline editar ${output.runId}" is visible... COMPLETED
+Assert that "Pendiente de subir" is visible... COMPLETED
+Tap on "Ver Offline editar ${output.runId}"... COMPLETED
+Tap on "Editar descripci¾n"... COMPLETED
+Tap on "Descripci¾n (opcional)"... COMPLETED
+Input text Editada sin conexi¾n ${output.runId}... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Guardar"... COMPLETED
+Assert that "Editada sin conexi¾n ${output.runId}" is visible... COMPLETED
+Tap on "Volver a tareas"... COMPLETED
+Assert that "Pendiente de subir" is visible... COMPLETED
+Tap on "Crear nueva tarea"... COMPLETED
+Tap on "TÝtulo"... COMPLETED
+Input text Offline eliminar ${output.runId}... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Guardar"... COMPLETED
+Assert that "Offline eliminar ${output.runId}" is visible... COMPLETED
+Tap on "Ver Offline eliminar ${output.runId}"... COMPLETED
+Tap on "Eliminar"... COMPLETED
+Assert that "Eliminar tarea" is visible... COMPLETED
+Tap on id: delete-task-confirm... COMPLETED
+Assert that "Offline eliminar ${output.runId}" is not visible... COMPLETED
+Stop com.eva1.todolist... COMPLETED
+Launch app "com.eva1.todolist"... COMPLETED
+Assert that "Tareas" is visible... COMPLETED
+Assert that "Offline editar ${output.runId}" is visible... COMPLETED
+Assert that "Editada sin conexi¾n ${output.runId}" is visible... COMPLETED
+Assert that "Pendiente de subir" is visible... COMPLETED
+Assert that "Offline eliminar ${output.runId}" is not visible... COMPLETED
+Disable airplane mode... COMPLETED
+Assert that "Offline editar ${output.runId}" is visible... COMPLETED
+Assert that "Pendiente de subir" is not visible... COMPLETED

@@ -1,0 +1,47 @@
+Running on Pixel_7
+ > Flow 03-permisos-ubicacion-foto
+Launch app "com.eva1.todolist" with clear state... COMPLETED
+Run ${output.runId = Date.now()}... COMPLETED
+Run ${output.email = 'maestro-' + output.runId + '@example.invalid'}... COMPLETED
+Run ${output.password = 'Maestro-E2E-123'}... COMPLETED
+Run register-user.yaml...
+  Disable airplane mode... COMPLETED
+  Assert that "Iniciar sesi¾n" is visible... COMPLETED
+  Tap on "┐No tienes cuenta? RegÝstrate"... COMPLETED
+  Assert that "Crear cuenta" is visible... COMPLETED
+  Tap on "Correo electr¾nico"... COMPLETED
+  Input text ${E2E_EMAIL}... COMPLETED
+  Tap on "Contrase±a"... COMPLETED
+  Input text ${E2E_PASSWORD}... COMPLETED
+  Hide Keyboard... COMPLETED
+  Tap on id: auth-submit-register... COMPLETED
+  Assert that "Tareas" is visible... COMPLETED
+Run register-user.yaml... COMPLETED
+Set permissions... COMPLETED
+Launch app "com.eva1.todolist"... COMPLETED
+Assert that "Tareas" is visible... COMPLETED
+Tap on "Crear nueva tarea"... COMPLETED
+Tap on "TÝtulo"... COMPLETED
+Input text Ubicaci¾n denegada ${output.runId}... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "A±adir ubicaci¾n"... COMPLETED
+Tap on "Guardar"... COMPLETED
+Tap on id: com.android.permissioncontroller:id/permission_deny_button... COMPLETED
+Assert that "Tarea guardada, pero no se pudo registrar la ubicaci¾n." is visible... COMPLETED
+Tap on "Volver a tareas"... COMPLETED
+Assert that "Ubicaci¾n denegada ${output.runId}" is visible... COMPLETED
+Set permissions... COMPLETED
+Launch app "com.eva1.todolist"... COMPLETED
+Assert that "Tareas" is visible... COMPLETED
+Set location (37.4219983, -122.084)... COMPLETED
+Tap on "Crear nueva tarea"... COMPLETED
+Tap on "TÝtulo"... COMPLETED
+Input text Ubicaci¾n GPS ${output.runId}... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Guardar"... COMPLETED
+Tap on "Ver Ubicaci¾n GPS ${output.runId}"... COMPLETED
+Assert that "Sin ubicaci¾n" is visible... COMPLETED
+Tap on "A±adir ubicaci¾n"... COMPLETED
+Assert that "Ver en el mapa" is visible... COMPLETED
+Assert that "Sin ubicaci¾n" is not visible... COMPLETED
+Assert that "Tomar foto" is visible... COMPLETED

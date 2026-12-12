@@ -1,0 +1,9 @@
+Jerarquía de Maestro: `step-010-tapOnElement-auth-submit-login.json`, guardada en la ejecución fallida del 12-12-2026.
+
+Nodo visible del botón:
+- class: `android.widget.Button`
+- text: `Iniciar sesión`
+- resource-id: `button`
+- `auth-submit-login`: no aparece en la jerarquía capturada.
+
+La acción fallida intentó resolver el id `auth-submit-login`; el botón visible solo exponía el id genérico `button`.

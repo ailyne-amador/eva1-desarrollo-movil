@@ -1,0 +1,12 @@
+Running on Pixel_7
+ > Flow smoke
+Launch app "com.eva1.todolist" with clear state... COMPLETED
+Disable airplane mode... COMPLETED
+Assert that "Iniciar sesi¾n" is visible... COMPLETED
+Tap on "Correo electr¾nico"... COMPLETED
+Input text <email-de-prueba>... COMPLETED
+Tap on "Contrase±a"... COMPLETED
+Input text <clave-falsa>... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on id: auth-submit-login... COMPLETED
+Assert that "Credenciales invßlidas" is visible... COMPLETED
