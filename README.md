@@ -185,6 +185,103 @@ docker compose stop
 
 El volumen `pgdata` se conserva. No uses `docker compose down -v` si quieres mantener la base de datos.
 
+## Android nativo de prueba y Maestro (Windows)
+
+El flujo anterior con Expo Go se conserva. Para probar módulos nativos en una app instalada, usa este flujo paralelo. `mobile/android/` se genera con Expo Prebuild y se regenera; `mobile/.gitignore` ya lo excluye de Git.
+
+**AVD de referencia verificado:** `Pixel_7`, Android 17 (API 37), imagen Google APIs x86_64, sin Play Store. `emulator -accel-check` confirmó que WHPX está disponible.
+
+El build nativo de Expo SDK 57 usa Android SDK Platform 36, Build-Tools 36.0.0 y NDK (Side by side) 27.1.12297006. Instálalos en **Tools → SDK Manager**; el emulador de referencia puede seguir usando API 37.
+
+**Windows/CMake:** si aparece `ninja: error: manifest 'build.ninja' still dirty after 100 tries`, la guía de Reanimated recomienda Ninja 1.12.0 o posterior, long paths de Windows habilitados y una ruta de proyecto físicamente corta. CMake puede canonicalizar un alias como `subst`; si persiste, usa un checkout físico más corto. Consulta la guía oficial al final.
+
+### Backend de prueba aislado
+
+Crea el entorno local y arranca solo la base de prueba desde la raíz:
+
+```powershell
+Copy-Item server/.env.test.example server/.env.test
+docker compose -f docker-compose.test.yml up -d --wait
+```
+
+La base usa el puerto `5434` y el volumen `eva1_test_pgdata`; el backend de desarrollo sigue en `5433` y conserva `pgdata`. La URL `EXPO_PUBLIC_API_URL` del emulador apunta a `http://10.0.2.2:3001`.
+
+Aplica las migraciones una vez, desde `server/`:
+
+```powershell
+$env:DOTENV_CONFIG_PATH = (Resolve-Path .env.test).Path
+npx prisma migrate deploy
+Remove-Item Env:DOTENV_CONFIG_PATH
+```
+
+Inicia la API de prueba en otra terminal de `server/`:
+
+```powershell
+$env:DOTENV_CONFIG_PATH = (Resolve-Path .env.test).Path
+npm run dev
+```
+
+Comprueba `Invoke-RestMethod http://localhost:3001/health`; debe devolver `status: ok`. Antes de cada flujo, ejecuta desde la raíz `./server/reset-test-db.ps1`. El script solo trunca las tablas actuales de la base `db-test`; actualízalo si agregas modelos persistentes. Para detener la base sin borrar sus datos: `docker compose -f docker-compose.test.yml down`. Para borrar **solo** el volumen de prueba: `docker compose -f docker-compose.test.yml down -v`.
+
+`server/.env.test` contiene credenciales locales de prueba y un access token de 5 segundos; no reutilices esos valores fuera de este entorno ni publiques el archivo.
+
+### Build nativo de prueba
+
+Desde `mobile/`, configura la URL de prueba y genera un Android nuevo antes de compilar:
+
+```powershell
+$env:APP_VARIANT = 'test'
+$env:EXPO_PUBLIC_API_URL = 'http://10.0.2.2:3001'
+$env:ORG_GRADLE_PROJECT_reactNativeArchitectures = 'x86_64'
+npx expo prebuild --clean --platform android
+npx expo run:android --variant release
+Remove-Item Env:APP_VARIANT
+Remove-Item Env:EXPO_PUBLIC_API_URL
+Remove-Item Env:ORG_GRADLE_PROJECT_reactNativeArchitectures
+```
+
+El paquete de prueba es `com.eva1.todolist`. El APK local solo incluye x86_64 para este AVD; no es universal ni de distribución. `EXPO_PUBLIC_API_URL` se incorpora al bundle: si cambia, vuelve a compilar. El plugin `expo-build-properties` activa `usesCleartextTraffic` solo cuando `APP_VARIANT=test`. Antes de cualquier build de producción, elimina esa variable y regenera con `npx expo prebuild --clean --platform android`; no uses el directorio nativo generado para la prueba.
+
+### Maestro en Windows
+
+Maestro CLI `2.13.0` requiere Java 17+ y Android SDK Platform Tools. En PowerShell:
+Al extraer el ZIP en `%LOCALAPPDATA%\Maestro`, el ejecutable queda en `%LOCALAPPDATA%\Maestro\maestro\bin`; esa carpeta y `platform-tools` deben estar en el `Path` de usuario.
+
+```powershell
+$maestroRoot = Join-Path $env:LOCALAPPDATA 'Maestro'
+$zip = Join-Path $env:TEMP 'maestro-2.13.0.zip'
+New-Item -ItemType Directory -Force $maestroRoot | Out-Null
+Invoke-WebRequest -Uri 'https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.13.0/maestro.zip' -OutFile $zip
+$expected = 'ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff'
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Maestro checksum mismatch' }
+Expand-Archive -LiteralPath $zip -DestinationPath $maestroRoot -Force
+$javaExe = (Get-Command java.exe).Source
+$env:JAVA_HOME = Split-Path (Split-Path $javaExe -Parent) -Parent
+$env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+$bin = Join-Path $maestroRoot 'maestro\bin'
+$sdkTools = Join-Path $env:ANDROID_HOME 'platform-tools'
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$paths = @($userPath -split ';' | Where-Object { $_ })
+foreach ($item in @($bin, $sdkTools)) { if ($paths -notcontains $item) { $paths += $item } }
+[Environment]::SetEnvironmentVariable('JAVA_HOME', $env:JAVA_HOME, 'User')
+[Environment]::SetEnvironmentVariable('ANDROID_HOME', $env:ANDROID_HOME, 'User')
+[Environment]::SetEnvironmentVariable('Path', ($paths -join ';'), 'User')
+[Environment]::SetEnvironmentVariable('MAESTRO_CLI_NO_ANALYTICS', '1', 'User')
+[Environment]::SetEnvironmentVariable('MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED', 'true', 'User')
+```
+
+Cierra y vuelve a abrir la terminal o VS Code; `maestro --version` debe mostrar `2.13.0`. La guía oficial para Windows está enlazada abajo.
+
+Con el AVD abierto y el build instalado, ejecuta desde la raíz:
+
+```powershell
+maestro test mobile/.maestro/smoke.yaml
+```
+
+El flujo abre la app, comprueba la pantalla de inicio de sesión y envía un único login inválido; espera `Credenciales inválidas` desde la API. Así valida el acceso del emulador al backend de prueba sobre HTTP sin crear usuarios. Repetirlo cuenta como un intento fallido en el rate limit en memoria; reinicia la API de prueba si alcanzas el límite. El resto de autenticación y CRUD queda para la Fase 2.
+
+Referencias oficiales: [Expo CLI y Prebuild](https://docs.expo.dev/more/expo-cli/), [Expo Build Properties SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/build-properties/), [guía de Reanimated para CMake en Windows](https://docs.swmansion.com/react-native-reanimated/docs/guides/building-on-windows), [long paths de Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry#enable-long-paths-in-windows-10-version-1607-and-later), [instalación de Maestro en Windows](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) y [Maestro para Android](https://docs.maestro.dev/get-started/supported-platform/android).
+
 ## Estructura del proyecto
 
 ```text

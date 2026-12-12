@@ -1,0 +1,13 @@
+appId: com.eva1.todolist
+---
+- launchApp
+- assertVisible: "Iniciar sesión"
+- tapOn: "Correo electrónico"
+- inputText: "phase1-smoke@example.invalid"
+- tapOn: "Contraseña"
+- inputText: "WrongPass-123"
+- hideKeyboard
+- tapOn:
+    text: "Iniciar sesión"
+    index: 1
+- assertVisible: "Credenciales inválidas"
