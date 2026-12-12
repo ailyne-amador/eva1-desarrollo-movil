@@ -18,7 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { TaskItem } from "../src/components/TaskItem";
 import { useTasks } from "../src/hooks/useTasks";
 import { useAuth } from "../src/context/AuthContext";
-import { useSyncStatus } from "../src/services/sync";
+import { useSyncError, useSyncStatus } from "../src/services/sync";
 import { colors, displayFont, radius, shadow } from "../src/theme";
 import type { Task } from "../src/types/Task";
 
@@ -35,6 +35,8 @@ export default function Index() {
     isDeletingTask,
   } = useTasks();
   const isSyncing = useSyncStatus();
+  const hasSyncError = useSyncError();
+  const hasError = isError || hasSyncError;
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [deleteError, setDeleteError] = useState(false);
 
@@ -81,7 +83,7 @@ export default function Index() {
           Cerrar sesión
         </Button>
       </View>
-      {isError && (
+      {hasError && (
         <View style={styles.serverError}>
           <Text variant="bodyMedium" style={styles.errorText}>
             No se pudo conectar con el servidor.
@@ -124,7 +126,7 @@ export default function Index() {
               <ActivityIndicator />
               <Text variant="bodyMedium">Cargando tareas...</Text>
             </View>
-          ) : isError ? null : (
+          ) : hasError ? null : (
             <View style={styles.empty}>
               <Text variant="bodyLarge" style={styles.emptyText}>
                 Aún no hay tareas.

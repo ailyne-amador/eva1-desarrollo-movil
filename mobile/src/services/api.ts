@@ -90,7 +90,11 @@ async function doRequest(
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
 
-  return fetch(`${apiUrl}${path}`, { ...init, headers });
+  try {
+    return await fetch(`${apiUrl}${path}`, { ...init, headers });
+  } catch {
+    throw new Error(connectionError);
+  }
 }
 
 async function request(

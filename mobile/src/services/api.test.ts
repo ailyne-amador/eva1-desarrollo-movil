@@ -1,5 +1,5 @@
 import { getAuthToken, getRefreshToken } from "./authStorage";
-import { uploadTaskPhoto } from "./api";
+import { getTasks, uploadTaskPhoto } from "./api";
 
 jest.mock("./authStorage", () => ({
   getAuthToken: jest.fn(),
@@ -42,4 +42,12 @@ test("sube un Blob como archivo multipart con token", async () => {
   const headers = new Headers(init.headers);
   expect(headers.get("Authorization")).toBe("Bearer test-token");
   expect(headers.has("Content-Type")).toBe(false);
+});
+
+test("traduce fallos de red al mensaje de conexión", async () => {
+  mockFetch.mockRejectedValueOnce(new TypeError("Network request failed"));
+
+  await expect(getTasks()).rejects.toThrow(
+    "No se pudo conectar con el servidor.",
+  );
 });

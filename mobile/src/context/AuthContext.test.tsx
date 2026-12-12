@@ -5,19 +5,26 @@ import { AuthProvider, useAuth } from "./AuthContext";
 import {
   clearAuthToken,
   saveAuthToken,
+  saveAuthUserId,
   saveRefreshToken,
 } from "../services/authStorage";
 import { getTasks } from "../services/api";
 
 let mockAccessToken: string | null = null;
 let mockRefreshToken: string | null = null;
+let mockUserId: number | null = null;
 const mockFetch = jest.fn();
 
 jest.mock("../services/authStorage", () => ({
   getAuthToken: jest.fn(() => Promise.resolve(mockAccessToken)),
+  getAuthUserId: jest.fn(() => Promise.resolve(mockUserId)),
   getRefreshToken: jest.fn(() => Promise.resolve(mockRefreshToken)),
   saveAuthToken: jest.fn((token: string) => {
     mockAccessToken = token;
+    return Promise.resolve();
+  }),
+  saveAuthUserId: jest.fn((userId: number) => {
+    mockUserId = userId;
     return Promise.resolve();
   }),
   saveRefreshToken: jest.fn((token: string) => {
@@ -27,6 +34,7 @@ jest.mock("../services/authStorage", () => ({
   clearAuthToken: jest.fn(() => {
     mockAccessToken = null;
     mockRefreshToken = null;
+    mockUserId = null;
     return Promise.resolve();
   }),
 }));
@@ -40,10 +48,11 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 function AuthProbe() {
-  const { status, signIn } = useAuth();
+  const { status, signIn, user } = useAuth();
   return (
     <>
       <Text testID="auth-status">{status}</Text>
+      <Text testID="auth-user-id">{user?.id ?? ""}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={() =>
@@ -77,6 +86,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockAccessToken = null;
   mockRefreshToken = null;
+  mockUserId = null;
   mockFetch.mockReset();
   process.env.EXPO_PUBLIC_API_URL = "https://api.test";
   globalThis.fetch = mockFetch as typeof fetch;
@@ -105,8 +115,10 @@ test("guarda los tokens al iniciar sesión y limpia la caché anterior", async (
 
   expect(saveAuthToken).toHaveBeenCalledWith("access-de-prueba");
   expect(saveRefreshToken).toHaveBeenCalledWith("refresh-de-prueba");
+  expect(saveAuthUserId).toHaveBeenCalledWith(1);
   expect(mockAccessToken).toBe("access-de-prueba");
   expect(mockRefreshToken).toBe("refresh-de-prueba");
+  expect(mockUserId).toBe(1);
   expect(client.getQueryData(["tasks"])).toBeUndefined();
   expect(mockFetch.mock.calls[0][0]).toBe("https://api.test/auth/login");
   const init = mockFetch.mock.calls[0][1] as RequestInit;
@@ -115,17 +127,30 @@ test("guarda los tokens al iniciar sesión y limpia la caché anterior", async (
 
 test("mantiene el token si no puede validar /auth/me por falta de red", async () => {
   mockAccessToken = "access-guardado";
+  mockUserId = 7;
   mockFetch.mockRejectedValueOnce(new TypeError("Network request failed"));
   const view = await renderAuth();
 
   await waitFor(() =>
     expect(view.getByTestId("auth-status").props.children).toBe("signedIn"),
   );
+  expect(view.getByTestId("auth-user-id").props.children).toBe(7);
   expect(mockAccessToken).toBe("access-guardado");
   const init = mockFetch.mock.calls[0][1] as RequestInit;
   expect(new Headers(init.headers).get("Authorization")).toBe(
     "Bearer access-guardado",
   );
+});
+
+test("no marca sesión activa offline sin id de usuario guardado", async () => {
+  mockAccessToken = "access-sin-usuario";
+  mockFetch.mockRejectedValueOnce(new TypeError("Network request failed"));
+  const view = await renderAuth();
+
+  await waitFor(() =>
+    expect(view.getByTestId("auth-status").props.children).toBe("signedOut"),
+  );
+  expect(view.getByTestId("auth-user-id").props.children).toBe("");
 });
 
 test("un 401 en /auth/me al iniciar cierra sesión si no hay refresh token", async () => {
@@ -152,7 +177,8 @@ test("un 401 en /auth/me renueva la sesión con un refresh token válido", async
         refreshToken: "refresh-nuevo",
         user: { id: 1, email: "ana@example.com" },
       }),
-    );
+    )
+    .mockResolvedValueOnce(jsonResponse({ id: 1, email: "ana@example.com" }));
   const view = await renderAuth();
 
   await waitFor(() =>
@@ -162,6 +188,7 @@ test("un 401 en /auth/me renueva la sesión con un refresh token válido", async
   expect(mockRefreshToken).toBe("refresh-nuevo");
   expect(saveAuthToken).toHaveBeenCalledWith("access-nuevo");
   expect(saveRefreshToken).toHaveBeenCalledWith("refresh-nuevo");
+  expect(saveAuthUserId).toHaveBeenCalledWith(1);
   expect(mockFetch.mock.calls[1][0]).toBe("https://api.test/auth/refresh");
 });
 

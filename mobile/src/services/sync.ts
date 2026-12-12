@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { AppState } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import * as taskRepository from "../db/taskRepository";
 import {
@@ -15,6 +16,8 @@ import { deletePhoto, savePhotoFromBytes } from "./photoStorage";
 let syncRunning = false;
 const syncListeners = new Set<(syncing: boolean) => void>();
 const completionListeners = new Set<() => void>();
+const syncErrorListeners = new Set<() => void>();
+let syncError = false;
 
 export function subscribeToSyncStatus(
   listener: (syncing: boolean) => void,
@@ -30,6 +33,21 @@ export function useSyncStatus(): boolean {
     () => syncRunning,
     () => false,
   );
+}
+
+function subscribeToSyncError(listener: () => void): () => void {
+  syncErrorListeners.add(listener);
+  return () => syncErrorListeners.delete(listener);
+}
+
+export function useSyncError(): boolean {
+  return useSyncExternalStore(subscribeToSyncError, () => syncError, () => false);
+}
+
+function setSyncError(hasError: boolean): void {
+  if (syncError === hasError) return;
+  syncError = hasError;
+  syncErrorListeners.forEach((listener) => listener());
 }
 
 export function addSyncCompletionListener(listener: () => void): () => void {
@@ -205,6 +223,10 @@ export async function sync(userId: string): Promise<void> {
     await uploadPendingTasks(userId);
     await uploadPendingPhotos(userId);
     await downloadTasks(userId);
+    setSyncError(false);
+  } catch (error) {
+    if (!isConnectionError(error)) throw error;
+    setSyncError(true);
   } finally {
     setSyncing(false);
   }
@@ -216,9 +238,16 @@ export function requestSync(userId: string): void {
 
 export function initializeSync(userId: string): () => void {
   void sync(userId);
-  return NetInfo.addEventListener((state) => {
+  const unsubscribeFromNetwork = NetInfo.addEventListener((state) => {
     if (state.isConnected) void sync(userId);
   });
+  const appStateSubscription = AppState.addEventListener("change", (state) => {
+    if (state === "active") void sync(userId);
+  });
+  return () => {
+    unsubscribeFromNetwork();
+    appStateSubscription.remove();
+  };
 }
 
 // Utilidad para resolver conflictos en pruebas.

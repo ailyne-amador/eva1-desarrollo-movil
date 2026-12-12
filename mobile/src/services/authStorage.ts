@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 
 const accessTokenKey = "auth_token";
 const refreshTokenKey = "refresh_token";
+const userIdKey = "auth_user_id";
 
 function getStorage() {
   return Platform.OS === "web" ? globalThis.localStorage : null;
@@ -53,12 +54,32 @@ export async function saveRefreshToken(token: string): Promise<void> {
   setItem(refreshTokenKey, token);
 }
 
+export async function getAuthUserId(): Promise<number | null> {
+  const value =
+    Platform.OS !== "web"
+      ? await SecureStore.getItemAsync(userIdKey)
+      : getItem(userIdKey);
+  const userId = Number(value);
+  return Number.isSafeInteger(userId) && userId > 0 ? userId : null;
+}
+
+export async function saveAuthUserId(userId: number): Promise<void> {
+  const value = String(userId);
+  if (Platform.OS !== "web") {
+    await SecureStore.setItemAsync(userIdKey, value);
+    return;
+  }
+  setItem(userIdKey, value);
+}
+
 export async function clearAuthToken(): Promise<void> {
   if (Platform.OS !== "web") {
     await SecureStore.deleteItemAsync(accessTokenKey);
     await SecureStore.deleteItemAsync(refreshTokenKey);
+    await SecureStore.deleteItemAsync(userIdKey);
     return;
   }
   removeItem(accessTokenKey);
   removeItem(refreshTokenKey);
+  removeItem(userIdKey);
 }

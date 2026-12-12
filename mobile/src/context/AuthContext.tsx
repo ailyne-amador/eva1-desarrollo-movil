@@ -18,7 +18,9 @@ import {
 import {
   clearAuthToken,
   getAuthToken,
+  getAuthUserId,
   saveAuthToken,
+  saveAuthUserId,
   saveRefreshToken,
 } from "../services/authStorage";
 
@@ -59,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await Promise.all([
         saveAuthToken(accessToken),
         saveRefreshToken(refreshToken),
+        saveAuthUserId(signedInUser.id),
       ]);
       setUser(signedInUser);
       queryClient.clear();
@@ -74,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await Promise.all([
         saveAuthToken(accessToken),
         saveRefreshToken(refreshToken),
+        saveAuthUserId(signedUpUser.id),
       ]);
       setUser(signedUpUser);
       queryClient.clear();
@@ -96,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         try {
           const currentUser = await getCurrentUser();
+          await saveAuthUserId(currentUser.id).catch(() => undefined);
           if (active) {
             setUser(currentUser);
             setStatus("signedIn");
@@ -109,9 +114,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
             return;
           }
-          const savedToken = await getAuthToken();
+          const [savedToken, savedUserId] = await Promise.all([
+            getAuthToken(),
+            getAuthUserId(),
+          ]);
+          const savedUser =
+            savedToken && savedUserId !== null
+              ? { id: savedUserId, email: "" }
+              : null;
           if (active) {
-            setStatus(savedToken ? "signedIn" : "signedOut");
+            setUser(savedUser);
+            setStatus(savedUser ? "signedIn" : "signedOut");
           }
         }
       } catch {

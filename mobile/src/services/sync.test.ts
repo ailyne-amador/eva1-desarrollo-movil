@@ -1,5 +1,12 @@
 import NetInfo from "@react-native-community/netinfo";
-import { sync } from "./sync";
+import { act, renderHook } from "@testing-library/react-native";
+import { AppState, type AppStateStatus } from "react-native";
+import {
+  addSyncCompletionListener,
+  initializeSync,
+  sync,
+  useSyncError,
+} from "./sync";
 import type { ServerTask } from "./api";
 import type { Task } from "../types/Task";
 
@@ -53,6 +60,16 @@ jest.mock("../db/taskRepository", () => ({
 
 const USER_ID = "user-1";
 
+function waitForNextSync(): Promise<void> {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  let unsubscribe = () => {};
+  unsubscribe = addSyncCompletionListener(() => {
+    unsubscribe();
+    resolve();
+  });
+  return promise;
+}
+
 function task(overrides?: Partial<Task>): Task {
   return {
     id: "local-1",
@@ -91,6 +108,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   netInfoMock.__setConnected(true);
   mockGetTasks.mockResolvedValue([]);
+  mockListPending.mockResolvedValue([]);
   mockList.mockResolvedValue([]);
   mockListPhotoPending.mockResolvedValue([]);
 });
@@ -242,4 +260,51 @@ test("borra foto pendiente en el servidor", async () => {
 
   expect(mockDeleteTaskPhoto).toHaveBeenCalledWith("100");
   expect(mockSetPhotoStatus).toHaveBeenCalledWith("local-1", "none", null);
+});
+
+test("informa un error de conexión y lo limpia cuando la API vuelve", async () => {
+  mockGetTasks
+    .mockRejectedValueOnce(new Error("No se pudo conectar con el servidor."))
+    .mockResolvedValueOnce([]);
+  const { result } = await renderHook(() => useSyncError());
+
+  await act(async () => {
+    await sync(USER_ID);
+  });
+  expect(result.current).toBe(true);
+
+  await act(async () => {
+    await sync(USER_ID);
+  });
+  expect(result.current).toBe(false);
+});
+
+test("sincroniza al volver la app a primer plano", async () => {
+  let onAppStateChange: ((state: AppStateStatus) => void) | undefined;
+  const remove = jest.fn();
+  const appStateSpy = jest
+    .spyOn(AppState, "addEventListener")
+    .mockImplementation((_event, listener) => {
+      onAppStateChange = listener;
+      return { remove } as never;
+    });
+  let unsubscribe: (() => void) | undefined;
+
+  try {
+    let nextSync = waitForNextSync();
+    unsubscribe = initializeSync(USER_ID);
+    await nextSync;
+    mockGetTasks.mockClear();
+
+    nextSync = waitForNextSync();
+    onAppStateChange?.("active");
+    await nextSync;
+
+    expect(mockGetTasks).toHaveBeenCalledTimes(1);
+  } finally {
+    unsubscribe?.();
+    appStateSpy.mockRestore();
+  }
+
+  expect(remove).toHaveBeenCalled();
 });
