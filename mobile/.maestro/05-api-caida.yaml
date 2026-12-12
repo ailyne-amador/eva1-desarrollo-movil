@@ -1,0 +1,10 @@
+appId: com.eva1.todolist
+---
+- setAirplaneMode: disabled
+- pressKey: Home
+- launchApp
+- assertVisible: "No se pudo conectar con el servidor."
+- assertVisible: "Reintentar"
+- tapOn: "Reintentar"
+- assertVisible: "No se pudo conectar con el servidor."
+- pressKey: Home

@@ -7,7 +7,10 @@ export const authRouter = Router();
 
 const authAttemptLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit:
+    process.env.NODE_ENV === "production"
+      ? 10
+      : Number(process.env.AUTH_RATE_LIMIT_MAX ?? 10),
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "Demasiados intentos. Inténtalo de nuevo más tarde." },

@@ -1,0 +1,45 @@
+appId: com.eva1.todolist
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.runId = Date.now()}
+- evalScript: ${output.email = 'maestro-' + output.runId + '@example.invalid'}
+- evalScript: ${output.password = 'Maestro-E2E-123'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.email}"
+      E2E_PASSWORD: "${output.password}"
+- tapOn: "Crear nueva tarea"
+- tapOn: "Guardar"
+- assertVisible: "El título es obligatorio."
+- tapOn: "Volver a tareas"
+- evalScript: ${output.longTitle = 'x'.repeat(101)}
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "${output.longTitle}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "El título no puede superar 100 caracteres."
+- tapOn: "Volver a tareas"
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "CRUD ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "CRUD ${output.runId}"
+- assertVisible: "Sin descripción"
+- tapOn: "Ver CRUD ${output.runId}"
+- assertVisible: "Sin descripción"
+- tapOn: "Editar descripción"
+- tapOn: "Descripción (opcional)"
+- inputText: "Descripción editada ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "Descripción editada ${output.runId}"
+- tapOn: "Eliminar"
+- assertVisible: "Eliminar tarea"
+- tapOn:
+    id: delete-task-confirm
+- assertVisible: "Tareas"
+- assertNotVisible: "CRUD ${output.runId}"

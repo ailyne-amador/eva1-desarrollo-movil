@@ -1,0 +1,39 @@
+appId: com.eva1.todolist
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.runId = Date.now()}
+- evalScript: ${output.email = 'maestro-' + output.runId + '@example.invalid'}
+- evalScript: ${output.password = 'Maestro-E2E-123'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.email}"
+      E2E_PASSWORD: "${output.password}"
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "Tarea privada ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "Tarea privada ${output.runId}"
+- tapOn: "Cerrar sesión"
+- assertVisible: "Iniciar sesión"
+- tapOn: "Correo electrónico"
+- inputText: "${output.email}"
+- tapOn: "Contraseña"
+- inputText: "${output.password}"
+- hideKeyboard
+- tapOn:
+    id: auth-submit-login
+- assertVisible: "Tareas"
+- assertVisible: "Tarea privada ${output.runId}"
+- tapOn: "Cerrar sesión"
+- assertVisible: "Iniciar sesión"
+- evalScript: ${output.secondEmail = 'maestro-segundo-' + Date.now() + '@example.invalid'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.secondEmail}"
+      E2E_PASSWORD: "${output.password}"
+- assertVisible: "Aún no hay tareas."
+- assertNotVisible: "Tarea privada ${output.runId}"

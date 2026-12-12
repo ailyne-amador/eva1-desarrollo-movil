@@ -1,0 +1,51 @@
+appId: com.eva1.todolist
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.runId = Date.now()}
+- evalScript: ${output.email = 'maestro-' + output.runId + '@example.invalid'}
+- evalScript: ${output.password = 'Maestro-E2E-123'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.email}"
+      E2E_PASSWORD: "${output.password}"
+- setAirplaneMode: enabled
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "Offline editar ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "Offline editar ${output.runId}"
+- assertVisible: "Pendiente de subir"
+- tapOn: "Ver Offline editar ${output.runId}"
+- tapOn: "Editar descripción"
+- tapOn: "Descripción (opcional)"
+- inputText: "Editada sin conexión ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "Editada sin conexión ${output.runId}"
+- tapOn: "Volver a tareas"
+- assertVisible: "Pendiente de subir"
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "Offline eliminar ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- assertVisible: "Offline eliminar ${output.runId}"
+- tapOn: "Ver Offline eliminar ${output.runId}"
+- tapOn: "Eliminar"
+- assertVisible: "Eliminar tarea"
+- tapOn:
+    id: delete-task-confirm
+- assertNotVisible: "Offline eliminar ${output.runId}"
+- stopApp
+- launchApp
+- assertVisible: "Tareas"
+- assertVisible: "Offline editar ${output.runId}"
+- assertVisible: "Editada sin conexión ${output.runId}"
+- assertVisible: "Pendiente de subir"
+- assertNotVisible: "Offline eliminar ${output.runId}"
+- setAirplaneMode: disabled
+- assertVisible: "Offline editar ${output.runId}"
+- assertNotVisible: "Pendiente de subir"

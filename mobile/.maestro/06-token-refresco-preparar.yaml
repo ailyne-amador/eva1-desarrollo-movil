@@ -1,0 +1,13 @@
+appId: com.eva1.todolist
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.runId = Date.now()}
+- evalScript: ${output.email = 'maestro-' + output.runId + '@example.invalid'}
+- evalScript: ${output.password = 'Maestro-E2E-123'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.email}"
+      E2E_PASSWORD: "${output.password}"
+- assertVisible: "Tareas"

@@ -218,6 +218,7 @@ Inicia la API de prueba en otra terminal de `server/`:
 
 ```powershell
 $env:DOTENV_CONFIG_PATH = (Resolve-Path .env.test).Path
+$env:AUTH_RATE_LIMIT_MAX = '100'
 npm run dev
 ```
 
@@ -272,13 +273,38 @@ foreach ($item in @($bin, $sdkTools)) { if ($paths -notcontains $item) { $paths 
 
 Cierra y vuelve a abrir la terminal o VS Code; `maestro --version` debe mostrar `2.13.0`. La guía oficial para Windows está enlazada abajo.
 
-Con el AVD abierto y el build instalado, ejecuta desde la raíz:
+Con el AVD abierto y el build instalado, ejecuta los flujos desde la raíz con el runner. Resetea la base de prueba antes de cada escenario, guarda la salida de Maestro en `mobile/.maestro/artifacts/` y, si un flujo falla, captura la pantalla del emulador y los últimos 2.000 registros de `adb logcat`. Si PowerShell bloquea el script local, usa `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` solo en esa terminal; no cambies la política persistente.
 
 ```powershell
-maestro test mobile/.maestro/smoke.yaml
+.\mobile\.maestro\run-flow.ps1 'smoke.yaml'
+.\mobile\.maestro\run-flow.ps1 '01-registro-sesion.yaml'
+.\mobile\.maestro\run-flow.ps1 '02-crud-validaciones.yaml'
+.\mobile\.maestro\run-flow.ps1 '03-permisos-ubicacion-foto.yaml'
+.\mobile\.maestro\run-flow.ps1 '04-offline-sincronizacion.yaml'
+.\mobile\.maestro\run-flow.ps1 '07-teclado-retroceso.yaml'
 ```
 
-El flujo abre la app, comprueba la pantalla de inicio de sesión y envía un único login inválido; espera `Credenciales inválidas` desde la API. Así valida el acceso del emulador al backend de prueba sobre HTTP sin crear usuarios. Repetirlo cuenta como un intento fallido en el rate limit en memoria; reinicia la API de prueba si alcanzas el límite. El resto de autenticación y CRUD queda para la Fase 2.
+Cada escenario genera un correo único y limpia el estado local al iniciar. El flujo de permisos fija coordenadas y no afirma una ciudad concreta: BigDataCloud puede devolver una ciudad o ninguna. La app solo ofrece **Tomar foto**, no adjuntar desde galería; el flujo prueba la denegación del permiso de ubicación y la cámara real se verifica manualmente.
+
+La caída de API usa tres etapas para detener el servidor entre ellas. Ejecuta la preparación, detén la API con `Ctrl+C` en su terminal, ejecuta el flujo con la API caída, reinicia la API con el mismo entorno y ejecuta la recuperación. Las dos etapas posteriores conservan la base y la sesión:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '05-api-caida-preparar.yaml'
+# Detén la API de prueba en su terminal.
+.\mobile\.maestro\run-flow.ps1 '05-api-caida.yaml' -SkipDbReset
+# Reinicia la API de prueba.
+.\mobile\.maestro\run-flow.ps1 '05-api-recuperar.yaml' -SkipDbReset
+```
+
+El refresco de token se divide para esperar de forma reproducible a que expire el access token de 5 segundos del entorno de prueba:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '06-token-refresco-preparar.yaml'
+Start-Sleep -Seconds 7
+.\mobile\.maestro\run-flow.ps1 '06-token-refresco-expirado.yaml' -SkipDbReset
+```
+
+No ejecutes `run-flow.ps1` con `-SkipDbReset` en el primer paso de un escenario: se usa solo para continuar las etapas 5 y 6 sin borrar la sesión o los datos que ese escenario necesita.
 
 Referencias oficiales: [Expo CLI y Prebuild](https://docs.expo.dev/more/expo-cli/), [Expo Build Properties SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/build-properties/), [guía de Reanimated para CMake en Windows](https://docs.swmansion.com/react-native-reanimated/docs/guides/building-on-windows), [long paths de Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry#enable-long-paths-in-windows-10-version-1607-and-later), [instalación de Maestro en Windows](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) y [Maestro para Android](https://docs.maestro.dev/get-started/supported-platform/android).
 

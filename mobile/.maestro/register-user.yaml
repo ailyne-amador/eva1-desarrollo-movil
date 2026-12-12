@@ -1,0 +1,14 @@
+appId: com.eva1.todolist
+---
+- setAirplaneMode: disabled
+- assertVisible: "Iniciar sesión"
+- tapOn: "¿No tienes cuenta? Regístrate"
+- assertVisible: "Crear cuenta"
+- tapOn: "Correo electrónico"
+- inputText: "${E2E_EMAIL}"
+- tapOn: "Contraseña"
+- inputText: "${E2E_PASSWORD}"
+- hideKeyboard
+- tapOn:
+    id: auth-submit-register
+- assertVisible: "Tareas"

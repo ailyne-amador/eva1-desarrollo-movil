@@ -1,0 +1,6 @@
+appId: com.eva1.todolist
+---
+- setAirplaneMode: disabled
+- launchApp
+- assertVisible: "Tareas"
+- assertNotVisible: "No se pudo conectar con el servidor."

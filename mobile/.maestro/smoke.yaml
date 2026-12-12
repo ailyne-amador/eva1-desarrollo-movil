@@ -1,6 +1,8 @@
 appId: com.eva1.todolist
 ---
-- launchApp
+- launchApp:
+    clearState: true
+- setAirplaneMode: disabled
 - assertVisible: "Iniciar sesión"
 - tapOn: "Correo electrónico"
 - inputText: "phase1-smoke@example.invalid"
@@ -8,6 +10,5 @@ appId: com.eva1.todolist
 - inputText: "WrongPass-123"
 - hideKeyboard
 - tapOn:
-    text: "Iniciar sesión"
-    index: 1
+    id: auth-submit-login
 - assertVisible: "Credenciales inválidas"

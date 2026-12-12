@@ -183,6 +183,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
           </Text>
         )}
         <Button
+          testID={mode === "login" ? "auth-submit-login" : "auth-submit-register"}
           mode="contained"
           onPress={submit}
           disabled={formState.isSubmitting}

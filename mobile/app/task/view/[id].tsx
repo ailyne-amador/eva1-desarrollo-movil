@@ -440,6 +440,7 @@ export default function TaskDetailScreen() {
           <Dialog.Actions>
             <Button onPress={closeDeleteDialog}>Cancelar</Button>
             <Button
+              testID="delete-task-confirm"
               onPress={confirmDelete}
               textColor={colors.error}
               loading={isDeletingTask}

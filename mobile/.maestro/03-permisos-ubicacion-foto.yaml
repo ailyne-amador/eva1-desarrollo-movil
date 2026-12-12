@@ -1,0 +1,57 @@
+appId: com.eva1.todolist
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.runId = Date.now()}
+- evalScript: ${output.email = 'maestro-' + output.runId + '@example.invalid'}
+- evalScript: ${output.password = 'Maestro-E2E-123'}
+- runFlow:
+    file: register-user.yaml
+    env:
+      E2E_EMAIL: "${output.email}"
+      E2E_PASSWORD: "${output.password}"
+- setPermissions:
+    permissions:
+      "android.permission.ACCESS_COARSE_LOCATION": deny
+      "android.permission.ACCESS_FINE_LOCATION": deny
+      "android.permission.CAMERA": deny
+- launchApp:
+    permissions:
+      all: deny
+- assertVisible: "Tareas"
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "Ubicación denegada ${output.runId}"
+- hideKeyboard
+- tapOn: "Añadir ubicación"
+- tapOn: "Guardar"
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: "Tarea guardada, pero no se pudo registrar la ubicación."
+- tapOn: "Volver a tareas"
+- assertVisible: "Ubicación denegada ${output.runId}"
+- setPermissions:
+    permissions:
+      "android.permission.ACCESS_COARSE_LOCATION": allow
+      "android.permission.ACCESS_FINE_LOCATION": allow
+      "android.permission.CAMERA": deny
+- launchApp:
+    permissions:
+      all: deny
+      "android.permission.ACCESS_COARSE_LOCATION": allow
+      "android.permission.ACCESS_FINE_LOCATION": allow
+- assertVisible: "Tareas"
+- setLocation:
+    latitude: 37.4219983
+    longitude: -122.084
+- tapOn: "Crear nueva tarea"
+- tapOn: "Título"
+- inputText: "Ubicación GPS ${output.runId}"
+- hideKeyboard
+- tapOn: "Guardar"
+- tapOn: "Ver Ubicación GPS ${output.runId}"
+- assertVisible: "Sin ubicación"
+- tapOn: "Añadir ubicación"
+- assertVisible: "Ver en el mapa"
+- assertNotVisible: "Sin ubicación"
+- assertVisible: "Tomar foto"

@@ -1,0 +1,7 @@
+appId: com.eva1.todolist
+---
+- setAirplaneMode: disabled
+- stopApp
+- launchApp
+- assertVisible: "Tareas"
+- assertNotVisible: "Iniciar sesión"
