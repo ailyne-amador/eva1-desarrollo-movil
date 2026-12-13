@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="88.085" timestamp="2026-12-12T21:22:12">
+    <testcase id="04-offline-sincronizacion" name="04-offline-sincronizacion" classname="04-offline-sincronizacion" file="mobile\.maestro\04-offline-sincronizacion.yaml" time="88.065" timestamp="2026-12-12T21:22:12" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

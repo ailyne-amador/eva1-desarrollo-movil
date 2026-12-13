@@ -1,0 +1,16 @@
+$ npm test
+
+> server@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.1 C:/Users/Ailyne/Documents/proyecto/eva1-desarrollo-movil/server
+
+
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  21:35:55
+   Duration  923ms (import 57%, tests 34%, transform 9%, worker 1%)
+
+
+exit code: 0

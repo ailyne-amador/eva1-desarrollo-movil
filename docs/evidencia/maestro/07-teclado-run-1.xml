@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="40.052" timestamp="2026-12-12T21:32:43">
+    <testcase id="07-teclado-retroceso" name="07-teclado-retroceso" classname="07-teclado-retroceso" file="mobile\.maestro\07-teclado-retroceso.yaml" time="40.036" timestamp="2026-12-12T21:32:43" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

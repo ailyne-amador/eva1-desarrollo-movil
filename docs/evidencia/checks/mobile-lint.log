@@ -1,0 +1,9 @@
+$ npm run lint
+
+> mobile@1.0.0 lint
+> expo lint
+
+env: load .env.local
+env: export EXPO_PUBLIC_API_URL
+
+exit code: 0

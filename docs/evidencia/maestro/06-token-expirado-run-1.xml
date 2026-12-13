@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="6.316" timestamp="2026-12-12T21:30:42">
+    <testcase id="06-token-refresco-expirado" name="06-token-refresco-expirado" classname="06-token-refresco-expirado" file="mobile\.maestro\06-token-refresco-expirado.yaml" time="6.302" timestamp="2026-12-12T21:30:42" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

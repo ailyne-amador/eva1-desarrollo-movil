@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="75.743" timestamp="2026-12-12T21:16:58">
+    <testcase id="03-permisos-ubicacion-foto" name="03-permisos-ubicacion-foto" classname="03-permisos-ubicacion-foto" file="mobile\.maestro\03-permisos-ubicacion-foto.yaml" time="75.719" timestamp="2026-12-12T21:16:58" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

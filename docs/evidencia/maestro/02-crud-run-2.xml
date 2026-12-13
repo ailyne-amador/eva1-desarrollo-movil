@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="93.31" timestamp="2026-12-12T21:14:57">
+    <testcase id="02-crud-validaciones" name="02-crud-validaciones" classname="02-crud-validaciones" file="mobile\.maestro\02-crud-validaciones.yaml" time="93.286" timestamp="2026-12-12T21:14:57" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

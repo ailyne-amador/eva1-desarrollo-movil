@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Pixel_7" tests="1" failures="0" time="15.707" timestamp="2026-12-12T21:28:15">
+    <testcase id="05-api-caida" name="05-api-caida" classname="05-api-caida" file="mobile\.maestro\05-api-caida.yaml" time="15.694" timestamp="2026-12-12T21:28:15" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

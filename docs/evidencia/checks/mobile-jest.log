@@ -1,0 +1,26 @@
+$ npm test
+
+> mobile@1.0.0 test
+> jest
+
+PASS src/services/location.test.ts
+PASS src/services/api.test.ts
+PASS src/schemas/taskSchema.test.ts
+PASS src/db/taskRepository.test.ts
+PASS src/services/camera.test.ts
+PASS src/services/sync.test.ts
+PASS src/context/AuthContext.test.tsx
+PASS src/components/TaskPhoto.test.tsx
+PASS src/components/TaskItem.test.tsx
+PASS src/NewTaskScreen.test.tsx
+PASS src/components/AuthScreen.test.tsx
+PASS src/components/TaskForm.test.tsx
+PASS src/TaskDetailScreen.test.tsx
+
+Test Suites: 13 passed, 13 total
+Tests:       69 passed, 69 total
+Snapshots:   0 total
+Time:        4.145 s
+Ran all test suites.
+
+exit code: 0
