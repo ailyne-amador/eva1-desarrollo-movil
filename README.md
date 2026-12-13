@@ -23,6 +23,40 @@ Esta entrega prioriza la validación reproducible de la app instalada en Android
 
 Para repetir los checks automáticos, ejecuta desde `mobile/` `npx tsc --noEmit`, `npm run lint` y `npm test`; desde `server/`, `npm run typecheck` y `npm test`. Para E2E, usa el runbook nativo enlazado arriba: el runner resetea la base aislada por defecto, y `-SkipDbReset` se reserva para continuar las etapas 5 y 6.
 
+### Repetir los siete escenarios E2E en Windows
+
+Prepara primero el backend aislado, el AVD `Pixel_7` y el APK release de prueba con el runbook nativo de abajo. Ejecuta las órdenes desde la raíz; cada llamada resetea la base de prueba y genera identidad nueva, salvo cuando se indica `-SkipDbReset`. Para reproducir la medición, ejecuta cada escenario dos veces y usa nombres distintos en `-JUnitReportPath` y `-ScreenshotPath`.
+
+Escenarios independientes y de una sola etapa:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '01-registro-sesion.yaml'
+.\mobile\.maestro\run-flow.ps1 '02-crud-validaciones.yaml'
+.\mobile\.maestro\run-flow.ps1 '03-permisos-ubicacion-foto.yaml'
+.\mobile\.maestro\run-flow.ps1 '04-offline-sincronizacion.yaml'
+.\mobile\.maestro\run-flow.ps1 '07-teclado-retroceso.yaml'
+```
+
+Escenario 5, API caída y recuperación: la primera etapa deja sesión y datos listos; detén y vuelve a arrancar la API de prueba manualmente entre etapas. No resetees la base en las dos continuaciones:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '05-api-caida-preparar.yaml'
+# Detén la API de prueba.
+.\mobile\.maestro\run-flow.ps1 '05-api-caida.yaml' -SkipDbReset
+# Reinicia la API de prueba.
+.\mobile\.maestro\run-flow.ps1 '05-api-recuperar.yaml' -SkipDbReset
+```
+
+Escenario 6, refresco de token: el access token del entorno de prueba dura 5 segundos; espera 7 segundos antes de continuar y conserva la sesión:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '06-token-refresco-preparar.yaml'
+Start-Sleep -Seconds 7
+.\mobile\.maestro\run-flow.ps1 '06-token-refresco-expirado.yaml' -SkipDbReset
+```
+
+Añade `-JUnitReportPath 'docs/evidencia/maestro/<escenario>-<ejecución>.xml'` y `-ScreenshotPath 'docs/evidencia/maestro/<escenario>-<ejecución>.png'` a cada llamada para guardar el reporte JUnit de Maestro y una captura ADB del resultado exitoso. El formato y el comportamiento del runner se describen en la sección **Reportes JUnit y capturas de éxito** del runbook.
+
 ## Resumen ejecutivo
 
 Este proyecto entrega una aplicación de lista de tareas con las siguientes capacidades:
