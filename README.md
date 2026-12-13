@@ -5,6 +5,24 @@
 
 Aplicación móvil para crear, listar, consultar, editar y eliminar tareas. La app está desarrollada con Expo y React Native; una API REST en Express guarda los datos en PostgreSQL. Además del CRUD base, incluye autenticación de usuarios, fotos adjuntas, ubicación GPS, almacenamiento local SQLite y sincronización offline.
 
+## Entrega actual: pruebas y evidencia
+
+Esta entrega prioriza la validación reproducible de la app instalada en Android. El README conserva a continuación la documentación funcional y de instalación original; el runbook nativo completo está en [Android nativo de prueba y Maestro (Windows)](#android-nativo-de-prueba-y-maestro-windows).
+
+| Grupo | Resultado de la ejecución final |
+|---|---|
+| Maestro E2E | 7 escenarios, 2 ejecuciones por escenario: 14/14 pasaron; 20 reportes JUnit por etapas, sin fallos. |
+| Mobile | TypeScript y lint pasaron; Jest/RNTL: 13 suites y 69 pruebas. |
+| Server | Typecheck pasó; Vitest: 3 archivos y 29 pruebas. |
+
+- Reporte con entorno, commit, AVD, duraciones, tabla de escenarios, salidas automáticas y verificaciones manuales: [docs/resultados-pruebas.md](docs/resultados-pruebas.md).
+- Bitácora de errores reales, diagnóstico, correcciones y evidencia anterior/posterior: [docs/depuracion.md](docs/depuracion.md).
+- Los reportes JUnit y capturas por ejecución están en `docs/evidencia/maestro/`; las etapas 5 y 6 se indexan en [etapas.md](docs/evidencia/maestro/etapas.md). Las salidas de TypeScript, lint, Jest y Vitest están en `docs/evidencia/checks/` y enlazadas desde el reporte.
+- Entorno E2E de referencia: APK release de prueba `com.eva1.todolist`, AVD `Pixel_7` (Android 17/API 37), Maestro `2.13.0`, backend de prueba aislado en el puerto `3001` y PostgreSQL `tasks_test` en `5434`.
+- La cámara real y la prueba en teléfono físico con Expo Go siguen pendientes; se identifican explícitamente así en el reporte.
+
+Para repetir los checks automáticos, ejecuta desde `mobile/` `npx tsc --noEmit`, `npm run lint` y `npm test`; desde `server/`, `npm run typecheck` y `npm test`. Para E2E, usa el runbook nativo enlazado arriba: el runner resetea la base aislada por defecto, y `-SkipDbReset` se reserva para continuar las etapas 5 y 6.
+
 ## Resumen ejecutivo
 
 Este proyecto entrega una aplicación de lista de tareas con las siguientes capacidades:
@@ -306,6 +324,23 @@ Start-Sleep -Seconds 7
 
 No ejecutes `run-flow.ps1` con `-SkipDbReset` en el primer paso de un escenario: se usa solo para continuar las etapas 5 y 6 sin borrar la sesión o los datos que ese escenario necesita.
 
+### Reportes JUnit y capturas de éxito
+
+`run-flow.ps1` permite añadir evidencia de una ejecución con dos parámetros opcionales:
+
+- `-JUnitReportPath <ruta.xml>` genera el reporte JUnit propio de Maestro (`--format=JUNIT --output=...`).
+- `-ScreenshotPath <ruta.png>` captura con `adb` la pantalla al terminar correctamente el flujo.
+
+Ejemplo desde la raíz del repositorio:
+
+```powershell
+.\mobile\.maestro\run-flow.ps1 '01-registro-sesion.yaml' `
+  -JUnitReportPath 'docs/evidencia/maestro/01-registro-local.xml' `
+  -ScreenshotPath 'docs/evidencia/maestro/01-registro-local.png'
+```
+
+Usa nombres distintos por escenario y ejecución para no sobrescribir evidencia anterior. Si el flujo falla, el runner conserva la salida de Maestro y captura pantalla más los últimos 2.000 registros de `adb logcat` en `mobile/.maestro/artifacts/`. Los resultados de la entrega actual ya están archivados en `docs/evidencia/` y listados en [docs/resultados-pruebas.md](docs/resultados-pruebas.md).
+
 Referencias oficiales: [Expo CLI y Prebuild](https://docs.expo.dev/more/expo-cli/), [Expo Build Properties SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/build-properties/), [guía de Reanimated para CMake en Windows](https://docs.swmansion.com/react-native-reanimated/docs/guides/building-on-windows), [long paths de Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry#enable-long-paths-in-windows-10-version-1607-and-later), [instalación de Maestro en Windows](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) y [Maestro para Android](https://docs.maestro.dev/get-started/supported-platform/android).
 
 ## Estructura del proyecto
@@ -519,12 +554,12 @@ npm test
 
 ### Resultados de pruebas automatizadas
 
-Última ejecución verificada:
+Última ejecución completa: Fase 4, 2026-12-12 (commit `834745b`).
 
-- `mobile/`: **13 suites, 65 tests pasados** (componentes, hooks, servicios, repositorio SQLite y sincronización).
-- `server/`: **3 suites, 29 tests pasados** (autenticación, CRUD de tareas y fotos).
-- TypeScript: `npx tsc --noEmit` en `mobile/` y `npm run typecheck` en `server/` sin errores.
-- Lint: `npm run lint` en `mobile/` sin errores.
+- `mobile/`: **13 suites, 69 pruebas pasadas**; `npx tsc --noEmit` y `npm run lint` sin errores.
+- `server/`: **3 archivos de prueba, 29 pruebas pasadas**; `npm run typecheck` sin errores.
+- Maestro: **7 escenarios, dos ejecuciones cada uno**; 20/20 invocaciones por etapa pasaron. El APK release de prueba se validó en `Pixel_7` con Android 17/API 37.
+- El reporte completo, las duraciones, reportes JUnit, capturas y salidas de checks están en [docs/resultados-pruebas.md](docs/resultados-pruebas.md). Las pruebas manuales de cámara real y teléfono físico siguen pendientes.
 
 ### Recorrido manual esperado
 
