@@ -2,7 +2,9 @@
 param(
   [Parameter(Mandatory, Position = 0)]
   [string]$Flow,
-  [switch]$SkipDbReset
+  [switch]$SkipDbReset,
+  [string]$JUnitReportPath,
+  [string]$ScreenshotPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,9 +24,37 @@ $runId = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $name = [System.IO.Path]::GetFileNameWithoutExtension($Flow)
 $maestroLog = Join-Path $artifactPath "$name-$runId.log"
 
-& maestro test $flowPath 2>&1 | Tee-Object -FilePath $maestroLog
+$maestroArgs = @('test')
+if ($JUnitReportPath) {
+  $reportPath = [System.IO.Path]::GetFullPath($JUnitReportPath)
+  $reportDirectory = Split-Path -Parent $reportPath
+  if ($reportDirectory) {
+    New-Item -ItemType Directory -Force -Path $reportDirectory | Out-Null
+  }
+  $maestroArgs += '--format=JUNIT'
+  $maestroArgs += "--output=$reportPath"
+}
+$maestroArgs += $flowPath
+& maestro @maestroArgs 2>&1 | Tee-Object -FilePath $maestroLog
 $exitCode = $LASTEXITCODE
 if ($exitCode -eq 0) {
+  if ($ScreenshotPath) {
+    $localScreenshot = [System.IO.Path]::GetFullPath($ScreenshotPath)
+    $screenshotDirectory = Split-Path -Parent $localScreenshot
+    if ($screenshotDirectory) {
+      New-Item -ItemType Directory -Force -Path $screenshotDirectory | Out-Null
+    }
+    $remoteScreenshot = "/sdcard/maestro-success-$runId.png"
+    & adb shell screencap -p $remoteScreenshot
+    if ($LASTEXITCODE -eq 0) {
+      & adb pull $remoteScreenshot $localScreenshot | Out-Null
+      if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Could not pull the success screenshot."
+      }
+    } else {
+      Write-Warning "Could not capture the success screenshot."
+    }
+  }
   exit 0
 }
 
